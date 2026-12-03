@@ -1,0 +1,24 @@
+const groups={
+ 'Ốc đặc biệt':{'BL lục giác chìm đầu cầu':{M4:[8,10,12,15,20],M5:[8,10,12,15,16,20,25,30],M6:[10,15,20,25,30,40]},'BL inox lục giác chìm đầu cầu':{M5:[10,15,20],M6:[15,20,30]},'BL inox lục giác chìm đầu bằng (vát côn)':{M4:[10,15,20],M5:[10,12,15,20,25,30],M6:[15,20,25,30]},'BL lục giác chìm đầu trụ':{M5:[10,15,20],M8:[12,16,20,25]},'BL lục giác ngoài':{M6:[15,20],M8:[16,20,30]},'Vít chí':{M4:[6,8],M5:[8,10,12]}},
+ 'Ốc thường':{'BL lục giác chìm đầu trụ':{M4:[10,15,20],M5:[10,15,20,25],M6:[10,15,20,30]},'BL lục giác ngoài':{M6:[15,20,25],M8:[20,30,40]}},
+ 'Long đen':{'Long đen phẳng':{M4:[],M5:[],M6:[],M8:[]}},'Đệm vênh':{'Đệm vênh':{M4:[],M5:[],M6:[],M8:[]}},'Pin':{'Pin định vị':{'Ø4':[10,15,20],'Ø5':[10,15,20],'Ø6':[15,20,30]}}};
+const pcsStock=new Map();for(const [g,ks] of Object.entries(groups))for(const [k,ss] of Object.entries(ks))for(const [d,ls] of Object.entries(ss))for(const l of ls.length?ls:[null]){const key=JSON.stringify([g,k,d,l]);pcsStock.set(key,{key,g,k,d,l,stock:0});}
+let demoType='Nhôm', grp='Ốc đặc biệt',kind='',diam='',len=null,cart=[],pcsLogs=[],person='',project='',qty='',notice='';
+const oldRender=render;
+function capture(){if(view==='member'&&demoType==='Nhôm'){person=chosen?.name||$('employee')?.value||'';project=$('project')?.value||'';}}
+function chooseDemo(t){capture();if(tab==='staff')tab=lastAluminumTab;demoType=t;grp=Object.keys(groups)[0];kind='';diam='';len=null;qty='';notice='';render();}
+
+function currentItem(){return pcsStock.get(JSON.stringify([grp,kind,diam,len]));}
+function reserved(key){return cart.filter(x=>x.key===key).reduce((a,x)=>a+x.qty,0)}
+function pcsQty(v){qty=v;const a=currentItem();$('pcsAvailable').textContent=a?`Tồn kho: ${a.stock} Pcs${reserved(a.key)?` · Đã chọn: ${reserved(a.key)} Pcs`:""}`:'';}
+function pickGroup(v){grp=v;kind='';diam='';len=null;qty='';notice='';renderPcs()}
+function pickKind(i){kind=Object.keys(groups[grp])[i];diam='';len=null;qty='';notice='';renderPcs()}
+function pickDiam(i){diam=Object.keys(groups[grp][kind]).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}))[i];len=null;qty='';notice='';renderPcs()}
+function pickLen(v){len=v;qty='';notice='';renderPcs()}
+function pcsSuggest(which){const field=$(which==='person'?'pcsPerson':'pcsProject'),wrap=$(which==='person'?'pcsPeople':'pcsProjects');if(which==='person')person=field.value;else project=field.value;const list=which==='person'?db.staff.filter(s=>s.active).map(s=>s.name):[...new Set(['Xuyên tâm','Xuyên tâm No.2','VIC5',...db.logs.map(l=>l.project),...pcsLogs.map(l=>l.project)].filter(Boolean))];wrap.replaceChildren();if(!field.value.trim())return;for(const n of list.filter(n=>norm(n).includes(norm(field.value))).slice(0,12)){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{field.value=n;if(which==='person')person=n;else project=n;wrap.replaceChildren();showPcsHistory()};wrap.append(b)}if(which==='person')showPcsHistory();}
+function addPcs(){const a=currentItem(),n=Number(qty);if(!a||!Number.isSafeInteger(n)||n<=0){notice='Chọn vật tư và nhập số lượng nguyên dương.';renderPcs();return}if(n>a.stock-reserved(a.key)){notice='Không đủ tồn kho.';renderPcs();return}const old=cart.find(x=>x.key===a.key);if(old)old.qty+=n;else cart.push({...a,qty:n});qty='';notice='Đã thêm vật tư.';renderPcs()}
+function removePcs(i){cart.splice(i,1);notice='';renderPcs()}
+let pcsTicketSeq=0;const pcsOriginalStock=new WeakMap();
+function confirmPcs(){if(!db.staff.some(s=>s.active&&s.name===person)){notice='Chọn nhân viên.';renderPcs();return}if(!cart.length){notice='Thêm vật tư vào danh sách trước khi xác nhận.';renderPcs();return}if(cart.some(x=>!pcsStock.has(x.key)||x.qty>pcsStock.get(x.key).stock)){notice='Không đủ tồn kho.';renderPcs();return}const ticketId='PCS-'+(++pcsTicketSeq),date=new Date();for(const x of cart){const a=pcsStock.get(x.key),before=a.stock;a.stock-=x.qty;const row={...x,person,ticketId,before,after:a.stock,date,cancelled:false};pcsOriginalStock.set(row,a);pcsLogs.unshift(row)}cart=[];notice='Đã xác nhận.';renderPcs()}
+function showPcsHistory(){const e=$('pcsHistory');if(!e)return;const emp=db.staff.find(x=>x.active&&x.name===person);const rows=emp?pcsLogs.filter(x=>x.employeeId!=null?x.employeeId===emp.id:x.person===person):[],active=rows.filter(x=>!x.cancelled);e.innerHTML=db.staff.some(x=>x.active&&x.name===person)?`<div class="grid" style="margin-bottom:12px"><div class="stat">Số lượt lấy<b>${active.length}</b></div><div class="stat">Tổng số lượng<b>${active.reduce((a,x)=>a+x.qty,0)} Pcs</b></div></div><input id="pcsMemberSearch" placeholder="Tìm vật tư..." oninput="filterPcsMember()">${pcsHistoryTable(rows,false,false)}${rows.length?'':'<p>Chưa có lịch sử.</p>'}`:'';decorateLayout()}
+function filterPcsMember(){const q=norm($('pcsMemberSearch').value);document.querySelectorAll('#pcsHistory tbody tr').forEach(r=>r.hidden=!norm(r.textContent).includes(q))}

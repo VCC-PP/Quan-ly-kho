@@ -1,7 +1,17 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VCC Group · Kho nhôm</title><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="stylesheet" href="style.css"><body data-page="admin"><header><div class="brand"><img src="logo.png" alt="VCC Group"><div class="brand-title"><b>QUẢN LÝ KHO NHÔM</b></div></div><div class="row"><button onclick="location.href='index.html'">Nhân viên</button><button onclick="mode('admin')" class="alt">Quản trị kho</button></div></header><main id="app"></main><script src="config.js"></script>
-<script src="common.js"></script>
-<script src="member.js"></script>
-<script src="admin.js"></script>
-<script src="admin-excel.js"></script>
-<script src="boot.js"></script>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VCC Group · Quản trị kho</title><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png"><link rel="stylesheet" href="style.css?v=1.65"><body data-page="admin"><header><div class="brand"><button type="button" id="warehouseMenuButton" class="warehouse-menu-trigger" aria-label="Mở menu" aria-expanded="false" aria-controls="warehouseDrawer" onclick="toggleWarehouseMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><img src="assets/logo.png" alt="VCC Group"><div class="brand-title"><b>QUẢN LÝ KHO VẬT TƯ</b></div></div><div class="row"><a class="page-link" href="index.html">Nhân viên</a><button id="passwordButton" class="alt" hidden onclick="changeAdminPassword()">Đổi mật khẩu</button><button id="logoutButton" class="alt" hidden onclick="logoutAdmin()">Đăng xuất</button></div></header><button type="button" id="warehouseBackdrop" class="warehouse-backdrop" aria-label="Đóng menu" hidden onclick="closeWarehouseMenu()"></button><aside id="warehouseDrawer" class="warehouse-drawer" aria-label="Menu quản lý" inert><div class="warehouse-menu-top"><b>VCC GROUP</b><button type="button" aria-label="Đóng menu" onclick="closeWarehouseMenu()">×</button></div><div class="warehouse-options" id="warehouseOptions"></div></aside><main><div id="typeNav" class="demo-switch"></div><div id="app"></div></main>
+<script src="config.js?v=1.65"></script>
+<script src="common.js?v=1.65"></script>
+<script src="member.js?v=1.65"></script>
+<script src="admin.js?v=1.65"></script>
+<script src="admin-excel.js?v=1.65"></script>
+<script src="layout.js?v=1.65"></script>
+<script src="pcs-member.js?v=1.65"></script>
+<script src="pcs-view.js?v=1.65"></script>
+<script src="pcs-catalog.js?v=1.65"></script>
+<script src="pcs-history.js?v=1.65"></script>
+<script src="pcs-import.js?v=1.65"></script>
+<script src="pcs-stock.js?v=1.65"></script>
+<script src="pcs-admin.js?v=1.65"></script>
+<script src="boot.js?v=1.65"></script>
+<script src="online-pcs.js?v=1.65"></script>
 </body></html>
